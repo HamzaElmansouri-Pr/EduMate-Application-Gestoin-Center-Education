@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.sqlite*
+
+.edumate/
+backups/
+*.edu
+.protect-*/
+.restore-*/
+
+.env
+.env.*
+*.key
+*.pem
+*.p12
