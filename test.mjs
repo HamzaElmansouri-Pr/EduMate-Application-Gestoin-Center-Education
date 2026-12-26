@@ -5747,3 +5747,161 @@ test("Billing 28 — closed cash drawer, wrong roles and advance cancellation", 
   );
   await api({ ...terms28, s: 5 }, 400);
 });
+
+test("Progress 29 — weighted comparisons, attendance signals and confirmed substitutes", async () => {
+  const { progress } = await import("./progress.mjs");
+  const data = {
+    day: "2027-01-14",
+    students: [
+      { name: "Sara", id: 1, ids: [1, 2] },
+      { name: "Nour", id: 2, ids: [1] },
+      { name: "Former", id: 3, ids: [1], archived: true },
+    ],
+    groups: [
+      { id: 1, title: "Maths" },
+      { id: 2, title: "Anglais" },
+    ],
+    grades: [
+      { day: "2026-12-01", g: 1, scores: { 1: 15 } },
+      { day: "2027-01-02", g: 1, scores: { 1: 0 }, weight: 2 },
+      { day: "2027-01-03", g: 1, scores: { 1: 18 }, weight: 1 },
+      { day: "2027-01-15", g: 1, scores: { 1: 20 } },
+      { day: "2027-01-03", g: 2, scores: { 1: 20, 2: 0 } },
+    ],
+    lessons: ["A", "A", "R"].map((value, i) => ({
+      date: "2027-01-0" + (i + 1),
+      duration: 60,
+      g: 1,
+      confirmed: i === 2 ? 12 : null,
+      assigned: 10,
+      teacherName: i === 2 ? "Cover" : "Regular",
+      observations: { 1: value, 2: "P" },
+    })),
+    absences: [
+      { s: 1, g: 1, date: "2027-01-01", done: true },
+      { s: 1, g: 1, date: "2027-01-02", done: false },
+    ],
+  };
+  const { rows, teachers } = progress(data, "2027-01", 1);
+  assert.equal(rows.length, 2);
+  const [x, y] = rows;
+  assert.equal(x.now.average, 6);
+  assert.equal(x.change, -9);
+  assert.equal(x.priority, true);
+  assert.equal(x.pending.length, 1);
+  assert.equal(x.now.attended, 1);
+  assert.equal(x.now.late, 1);
+  assert.equal(y.alert, false);
+  assert.equal(y.now.average, null);
+  assert.equal(y.change, null);
+  assert.equal(teachers.find((x) => x.id === 12).minutes, 60);
+  assert.equal(teachers.find((x) => x.id === 12).attended, 2);
+  assert.equal(teachers.find((x) => x.id === 10).pending, 2);
+  assert.equal(progress(data, "2027-01").rows[0].weak.length, 1);
+  assert.equal(progress(data, "2027-01", 2).rows[0].alert, false);
+});
+test("Progress 29 — mobile intervention, report print, role and parent visibility", async (t) => {
+  let day = "2026-12-24";
+  const { api, url } = await stockPilot(t, () => day);
+  const roster = (await api()).students.filter((x) => x.ids.includes(1));
+  for (const date of ["2026-12-24", "2026-12-25"]) {
+    day = date;
+    await api({
+      action: "roll",
+      scope: (await api()).scope,
+      g: 1,
+      version: 0,
+      marks: Object.fromEntries(
+        roster.map((s) => [s.id, s.id === 1 ? "A" : "P"]),
+      ),
+    });
+  }
+  await api({
+    action: "assess",
+    g: 1,
+    title: "Exercice de décembre",
+    scores: { 1: 7, 6: 18 },
+  });
+  const teacher = await api(undefined, 200, "Professeur");
+  assert.equal(teacher.lessons[0].observations[1], "A");
+  assert.equal(
+    (await api(undefined, 200, "Secrétariat")).lessons[0].observations,
+    undefined,
+  );
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 375, height: 810 } });
+  page.setDefaultTimeout(4000);
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).first().click();
+  await page.goto(url);
+  await page.getByRole("button", { name: "Suivi prioritaire 1" }).waitFor();
+  await click("Suivi");
+  await click("Progression");
+  await click("Prioritaires 1");
+  assert.equal(await page.locator(".progressStudent").count(), 1);
+  await click("Suivi de l’absence · 2026-12-25");
+  await page.locator("[name=note]").fill("Note réservée au personnel");
+  await page.locator("dialog .primary").click();
+  await page.locator("dialog").waitFor({ state: "hidden" });
+  await click("Bilan mensuel");
+  const report = page.locator(".monthlyPaper");
+  assert.match(await report.innerText(), /7 \/ 20/);
+  assert.doesNotMatch(
+    await report.innerText(),
+    /Prioritaire|Note réservée|18 \/ 20/,
+  );
+  assert.ok((await page.pdf({ format: "A4" })).length > 1000);
+  await page.keyboard.press("Escape");
+  await page.locator(".language").first().click();
+  await click("الحصيلة الشهرية");
+  assert.ok(
+    await page.evaluate(
+      () =>
+        document.dir === "rtl" &&
+        document.documentElement.scrollWidth <= innerWidth &&
+        document.querySelector("dialog").scrollWidth <=
+          document.querySelector("dialog").clientWidth,
+    ),
+  );
+  const { invite } = await api({
+    action: "familyInvite",
+    audience: "Parent",
+    s: 1,
+    revision: 0,
+  });
+  const parent = await browser.newPage({
+    viewport: { width: 360, height: 810 },
+  });
+  parent.setDefaultTimeout(4000);
+  await parent.goto(url + "/?famille#0." + invite);
+  await parent.getByRole("button", { name: "Activer mon accès" }).click();
+  await parent.getByRole("button", { name: "Notes", exact: true }).click();
+  const summary = await parent.locator(".familyProgress").innerText();
+  assert.match(summary, /7 \/ 20/);
+  assert.doesNotMatch(summary, /Note réservée|Prioritaire|18 \/ 20/);
+});
+
+test("Offline attendance — server calendar boundaries and session expiry", async () => {
+  const { businessDay, attendanceWindow, currentRoster } = await import(
+    "./business-day.mjs"
+  );
+  for (const day of ["2026-02-15", "2026-03-22", "2026-12-26", "2027-01-01"]) {
+    const window = attendanceWindow(day);
+    const roster = { ...window, expires: window.endsAt + 60000 };
+    assert.equal(businessDay(window.startsAt), day);
+    assert.notEqual(businessDay(window.startsAt - 1), day);
+    assert.equal(businessDay(window.endsAt - 1), day);
+    assert.notEqual(businessDay(window.endsAt), day);
+    assert.equal(currentRoster(roster, window.startsAt - 1), false);
+    assert.equal(currentRoster(roster, window.startsAt), true);
+    assert.equal(currentRoster(roster, window.endsAt), false);
+    assert.equal(
+      currentRoster(
+        { ...roster, expires: window.startsAt + 100 },
+        window.startsAt + 100,
+      ),
+      false,
+    );
+  }
+});

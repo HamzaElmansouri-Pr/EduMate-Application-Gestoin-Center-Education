@@ -1,3 +1,4 @@
+import { ProgressReport } from "./Progress.jsx";
 import { trialSeats } from "./scheduling.mjs";
 import React, { useState } from "react";
 import { Printer, CalendarPlus, GraduationCap } from "lucide-react";
@@ -11,6 +12,7 @@ export const schoolTitles = {
   exam: "Planifier un examen",
   cancelExam: "Retirer l’examen",
   reportCard: "Bulletin de notes",
+  progressReport: "Bilan mensuel",
   promote: "Réinscription groupée",
 };
 const groupName = (g) => g.title + " · " + g.level;
@@ -593,6 +595,7 @@ export function SchoolForm(props) {
     schoolYear: YearForm,
     exam: ExamForm,
     reportCard: ReportCard,
+    progressReport: ProgressReport,
     promote: Promote,
   }[m.action];
   return <Component {...props} />;

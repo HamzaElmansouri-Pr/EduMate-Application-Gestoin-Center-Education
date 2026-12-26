@@ -1,3 +1,4 @@
+import { currentRoster } from "./business-day.mjs";
 import { useLocale, LanguageSwitch } from "./Locale";
 import React, { useState, useEffect } from "react";
 import { CloudDownload, LockKeyhole } from "lucide-react";
@@ -5,15 +6,11 @@ import { schedule } from "./calendar.mjs";
 import { enqueue } from "./Pending";
 
 const slot = "edu:attendance:v1";
-const today = () =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Casablanca" }).format(
-    new Date(),
-  );
 const bytes = new TextEncoder();
 function cached() {
   try {
     const item = JSON.parse(localStorage.getItem(slot));
-    if (item?.day === today() && item.expires > Date.now()) return item;
+    if (currentRoster(item)) return item;
     if (item) localStorage.removeItem(slot);
   } catch {}
   return null;
@@ -76,9 +73,10 @@ async function prepare(data, pass) {
     day: data.day,
     sid: data.user.sid,
     expires: data.user.expires,
+    startsAt: data.attendanceWindow?.startsAt,
+    endsAt: data.attendanceWindow?.endsAt,
   };
-  if (item.day !== today() || !(item.expires > Date.now()) || !groups.length)
-    throw Error();
+  if (!currentRoster(item) || !groups.length) throw Error();
   const salt = crypto.getRandomValues(new Uint8Array(16)),
     iv = crypto.getRandomValues(new Uint8Array(12));
   const cipher = await crypto.subtle.encrypt(
@@ -193,7 +191,7 @@ export function Offline({ Roll }) {
     }, 1000);
     return () => clearInterval(timer);
   }, [snapshot?.sid]);
-  const valid = snapshot && item && snapshot.sid === item.sid;
+  const valid = currentRoster(snapshot) && item && snapshot.sid === item.sid;
   const pending = (id) =>
     Object.keys(localStorage).some((k) => {
       if (!k.startsWith("edu:roll:" + item.scope + ":")) return false;
@@ -238,9 +236,15 @@ export function Offline({ Roll }) {
                 );
                 const result = JSON.parse(new TextDecoder().decode(plain));
                 if (
-                  !["scope", "sid", "expires", "day"].every(
-                    (k) => result[k] === item[k],
-                  ) ||
+                  ![
+                    "scope",
+                    "sid",
+                    "expires",
+                    "day",
+                    "startsAt",
+                    "endsAt",
+                  ].every((k) => result[k] === item[k]) ||
+                  !currentRoster(result) ||
                   cached()?.sid !== result.sid
                 )
                   throw Error();

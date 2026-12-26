@@ -1,3 +1,4 @@
+import { progress } from "./progress.mjs";
 import React, { useState } from "react";
 import { useLocale } from "./Locale";
 import { weekdays, firstCollision, minutes } from "./calendar.mjs";
@@ -21,7 +22,12 @@ export function PortalLinks({ data, teacher, navigate }) {
       l.journalRoster &&
       !data.journals?.some((j) => j.g === l.g && j.day === l.date),
   ).length;
-  if (!teacher && !pending) return null;
+  const priority = React.useMemo(() => {
+    const month = data.day.slice(0, 7);
+    if (!data.absences.some((a) => a.date.startsWith(month))) return 0;
+    return progress(data, month).rows.filter((r) => r.priority).length;
+  }, [data]);
+  if (!teacher && !pending && !priority) return null;
   return (
     <div className="portalLinks">
       {teacher && (
@@ -31,11 +37,18 @@ export function PortalLinks({ data, teacher, navigate }) {
           {today > 0 && <b>{today}</b>}
         </button>
       )}
-      <button onClick={() => navigate(5, false, 5)}>
-        <CalendarClock />
-        {t(teacher ? "Mes demandes" : "Demandes de congé")}
-        {pending > 0 && <b>{pending}</b>}
-      </button>
+      {priority > 0 && (
+        <button onClick={() => navigate(5, false, 6)}>
+          {t("Suivi prioritaire")} <b>{priority}</b>
+        </button>
+      )}
+      {(teacher || pending > 0) && (
+        <button onClick={() => navigate(5, false, 5)}>
+          <CalendarClock />
+          {t(teacher ? "Mes demandes" : "Demandes de congé")}
+          {pending > 0 && <b>{pending}</b>}
+        </button>
+      )}
       {teacher && (
         <button onClick={() => navigate(5, false, 3)}>
           <Wallet />

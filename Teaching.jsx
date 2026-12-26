@@ -1,3 +1,4 @@
+import { ProgressDashboard } from "./Progress.jsx";
 import {
   Requests,
   ReviewLeave,
@@ -64,6 +65,7 @@ export function Teaching({ data, role, show, initialTab = 0 }) {
       day.slice(0, 7),
       ...(data.payMonths || []),
       ...lessons.map((l) => l.date.slice(0, 7)),
+      ...grades.filter((a) => a.day <= day).map((a) => a.day.slice(0, 7)),
     ]),
   )
     .sort()
@@ -75,12 +77,17 @@ export function Teaching({ data, role, show, initialTab = 0 }) {
           "Séances",
           "Notes",
           "Absences",
-          ...(team ? ["Rémunération", "Cahier de textes", "Demandes"] : []),
+          ...(team
+            ? ["Rémunération", "Cahier de textes", "Demandes", "Progression"]
+            : []),
         ].map((title, i) => (
           <button
             key={t(title)}
             className={tab === i ? "active" : ""}
-            onClick={() => change(i)}
+            onClick={() => {
+              if (i === 6 && byGroup.get(+filter)?.temporary) pick("");
+              change(i);
+            }}
           >
             {t(title)}
           </button>
@@ -94,14 +101,16 @@ export function Teaching({ data, role, show, initialTab = 0 }) {
             onChange={(e) => pick(e.target.value)}
           >
             <option value="">{t("Tous les groupes")}</option>
-            {groups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.title} · {g.level}
-              </option>
-            ))}
+            {groups
+              .filter((g) => tab !== 6 || !g.temporary)
+              .map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.title} · {g.level}
+                </option>
+              ))}
           </select>
         )}
-        {(tab === 0 || tab === 3 || tab === 4) && (
+        {(tab === 0 || tab === 3 || tab === 4 || tab === 6) && (
           <select
             aria-label={t("Mois du suivi")}
             value={month}
@@ -113,6 +122,16 @@ export function Teaching({ data, role, show, initialTab = 0 }) {
           </select>
         )}
       </header>
+      {tab === 6 && team && (
+        <ProgressDashboard
+          key={month + ":" + filter}
+          data={data}
+          month={month}
+          group={Number(filter)}
+          director={director}
+          show={show}
+        />
+      )}
       {tab === 4 && team && (
         <JournalList data={data} lessons={visibleClasses} show={show} />
       )}

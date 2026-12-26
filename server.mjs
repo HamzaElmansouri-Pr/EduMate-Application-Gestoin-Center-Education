@@ -1,3 +1,4 @@
+import { businessDay as today, attendanceWindow } from "./business-day.mjs";
 import { teacherPortal, portalActions } from "./teacher-portal.mjs";
 import { school } from "./school.mjs";
 import { createHash, randomUUID } from "node:crypto";
@@ -23,10 +24,6 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const today = () =>
-  new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Casablanca" }).format(
-    new Date(),
-  );
 function check(ok, msg = "Données invalides") {
   if (!ok) throw Error(msg);
 }
@@ -199,6 +196,7 @@ export function app(
         }
       }
       const result = {
+        attendanceWindow: teacher && !demo ? attendanceWindow(day) : undefined,
         branding: papers.publicBrand(),
         branch,
         ...(branch && demo

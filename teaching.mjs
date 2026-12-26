@@ -143,6 +143,15 @@ CREATE TABLE IF NOT EXISTS salary_entries(expense INTEGER PRIMARY KEY REFERENCES
               .filter((id) => director || roster.get(id)?.ids.includes(h.g))
           : undefined;
       lessons.push({
+        observations: director
+          ? marks
+          : teacher && visible.has(h.g)
+            ? Object.fromEntries(
+                Object.entries(marks).filter(([id]) =>
+                  roster.get(+id)?.ids.includes(h.g),
+                ),
+              )
+            : undefined,
         journalRoster,
         date: h.day,
         g: h.g,

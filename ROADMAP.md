@@ -46,6 +46,8 @@ Phase 27 [family payments](README.md#family-payments) is available locally. Vali
 
 Phase 28 [recurring billing and advances](README.md#recurring-billing-and-advances) is available locally. Check billing dates, commission treatment and receipt reconciliation with a centre.
 
+Phase 29 [monthly progress and attendance](README.md#monthly-progress-and-attendance) is available locally. Review follow-up criteria and sample bilingual reports with staff before using them in a centre.
+
 | Phase | Scope | Exit test |
 |---|---|---|
 | 1 · Local pilot | Initial director, staff permissions, daily groups, enrolment, attendance, current-month receipts, reversal, activity and snapshot | Create a centre from zero. Verify teacher visibility, payment cancellation and recovery in a new database. |
@@ -76,5 +78,6 @@ Phase 28 [recurring billing and advances](README.md#recurring-billing-and-advanc
 | 26 · Teacher portal | Lesson journal, homework tracking, leave approvals and personal payment history | Verify draft privacy, family visibility, teacher scope and timetable conflicts. |
 | 27 · Family payments | Sibling links, discounts, split payments, family receipts, parent access and WhatsApp drafts | Check all-or-nothing posting, cancellation totals, consent changes and revoked access. |
 | 28 · Recurring billing | Subscription cycles, recurring sibling discounts, registration and insurance, instalments, overdue amounts and advances | Verify rollovers, payment splits, cash closure, credit use, invoices and reversals. |
+| 29 · Academic progress | Monthly comparisons, absence follow-up, teacher activity and family reports | Verify grade weights, missing data, substitute attribution, scoped records and private notes. |
 
 Before collecting real records, review applicable Moroccan privacy, accounting and document requirements with qualified local support. During pilots use fictional records. Measure registration time, payment time, attendance time and operator errors against the centre's existing workflow. Aim for 45 seconds, 10 seconds and 15 seconds respectively with no lost records.

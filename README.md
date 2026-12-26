@@ -236,6 +236,17 @@ Sign in as director and open **Paiements → Compta**. Select the reporting mont
 - An hourly agreement credits the person who actually taught the lesson. Commissions go to the assigned group teacher. Each new payment allocates its tuition portion to enrolled groups in proportion to listed fees at collection. Opening debt is excluded proportionally. Calculations round to whole DH. Cancelled payments do not count. Receipts predating the allocation feature are excluded and require separate review.
 - A recorded advance automatically creates a salary expense. Do not also enter the expense manually. In a later month the director can approve the previous statement once lessons are confirmed. Approval freezes the calculation. Subsequent payments reduce the outstanding amount. Print the statement under **Relevé**.
 
+## Monthly progress and attendance
+
+Open **Suivi → Progression** as a director or teacher. Select a month and optionally a group. The list covers active students in current groups, excludes temporary assignments and uses only the classes visible to that role. It starts with students who may need attention. Select a count to filter or search by name or student number.
+
+- A student appears under **À suivre** after at least two recorded absences in the month, a weighted group average below 10/20, or a drop of at least three points in the overall weighted average compared with the previous calendar month.
+- **Prioritaires** includes students with three or more recorded absences, or at least two absences plus a low average or a drop. When present, a dashboard shortcut opens the current month's list. These default thresholds are prompts for a conversation. They do not predict withdrawal or trigger any automatic action.
+- Directors can open the latest untreated absence and record a private follow-up. Completing it removes that pending action. The underlying attendance record and the monthly indicators remain unchanged.
+- **Activité des professeurs** shows confirmed sessions and minutes, sessions awaiting confirmation and student attendance on confirmed sessions. A confirmed substitute receives the session. Counts come from recorded rolls, so use the planning view to check for missing rolls.
+- **Bilan mensuel** compares the selected month with the previous one. Print or save as PDF in French or Arabic. A late arrival counts as attended. Missing marks are excluded, zero counts as a grade and a dash means the measure is unavailable. Check the number of grades before interpreting a change, especially during an incomplete month.
+- Families can select a month under **Notes**. This view uses the selected child's own academic history, including previous groups. Staff-only follow-up notes, priority labels and other students' scores are excluded.
+
 ## Teacher portal
 
 Select **Professeur** in the demo or sign in with a teacher account. The dashboard links to lesson records, leave requests and personal payments.
@@ -279,7 +290,7 @@ In the pilot, sign in as director, open **Compte et appareils → Code de secour
 2. Reopen the same address in the same browser profile without network access. Use the offline passphrase and record attendance. Only the downloaded classes for that day are available. Refresh the download when enrolment or scheduling changes.
 3. Reconnect and sign in to the same account if prompted. Leave the app open with dialogs closed. Confirm **Appel synchronisé**. If another person edited the roll, open **Comparer** and check the differences before choosing a version. A different date or roster requires office review.
 
-Only static application files enter the service worker cache. The separate encrypted snapshot contains the day's assigned rosters and attendance. It expires at the earlier of session expiry and Casablanca midnight. A manual logout removes it. Revocation cannot reach an offline browser until it reconnects. The browser clock is used offline. Pending submissions and drafts include student IDs and marks stored locally without encryption, scoped by installation and account. Do not clear site data before syncing. Offline financial operations are unsupported.
+Only static application files enter the service worker cache. The separate encrypted snapshot contains the day's assigned rosters and attendance. It expires at the earlier of session expiry and Casablanca midnight. A manual logout removes it. Revocation cannot reach an offline browser until it reconnects. The server supplies the Casablanca day boundaries for new downloads. The browser clock checks these timestamps offline, so keep both devices’ clocks synchronized. Pending submissions and drafts include student IDs and marks stored locally without encryption, scoped by installation and account. Do not clear site data before syncing. Offline financial operations are unsupported.
 
 ### Optional HTTPS for a controlled device test
 

@@ -2387,3 +2387,93 @@ aside {
 .billingTools small {
   display: block;
 }
+.progressDesk,
+.progressStudent,
+.monthlyPaper,
+.familyProgress {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.progressDesk details {
+  margin: 12px 0;
+}
+.progressDesk summary {
+  cursor: pointer;
+  color: var(--purple);
+  font-weight: 600;
+}
+.progressStudent {
+  border-top: 1px solid #ececf3;
+  padding: 14px 0;
+}
+.progressStudent header,
+.progressStudent .actions {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0;
+}
+.signalFilters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 15px 0;
+}
+.signalFilters button {
+  background: #f4f4fa;
+  padding: 12px;
+  justify-content: space-between;
+  white-space: normal;
+  text-align: start;
+  border-radius: 10px;
+  gap: 6px;
+}
+.signalFilters button[aria-pressed="true"] {
+  background: var(--purple);
+  color: white;
+}
+.monthComparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.monthComparison > div {
+  background: #f5f5fb;
+  border-radius: 12px;
+  padding: 12px;
+  min-width: 0;
+}
+.monthComparison > div:last-child {
+  background: #eeeaff;
+}
+.monthComparison progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--purple);
+}
+.monthComparison bdi {
+  display: block;
+  font-weight: 700;
+  margin: 6px 0;
+}
+@media (max-width: 700px) {
+  .signalFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .signalFilters button {
+    font-size: 12px;
+    padding: 9px;
+  }
+  .monthComparison > div {
+    padding: 8px;
+  }
+}
+@media print {
+  .monthComparison > div,
+  .monthlyPaper .row {
+    break-inside: avoid;
+  }
+  .monthlyPaper {
+    overflow: visible;
+  }
+}

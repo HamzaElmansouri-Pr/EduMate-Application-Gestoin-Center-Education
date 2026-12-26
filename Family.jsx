@@ -1,3 +1,4 @@
+import { FamilyProgress } from "./Progress.jsx";
 import { FamilyJournal } from "./TeacherPortal";
 import { Results } from "./School";
 import React, { useState, useEffect } from "react";
@@ -579,6 +580,7 @@ export function FamilyHome({ invite }) {
                       </b>
                     </div>
                   ))}
+                {tab === 2 && <FamilyProgress key={child} data={data} />}
                 {tab === 2 && !!data.grades.length && (
                   <Results years={data.years} rows={data.grades} />
                 )}
